@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Question Paper Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .btn, .action-btn {
+            display: block;
+            width: 220px;
+            padding: 15px;
+            margin: 10px auto;
+            font-size: 16px;
+            color: white;
+            background: #ff6600;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: background 0.3s ease;
+        }
+        .btn:hover, .action-btn:hover {
+            background: #cc5200;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Question Paper Generator</h1>
+        
+        <button class="btn" onclick="redirectToLogin('new-pattern.html')">Create Pattern</button>
+        <button class="btn" onclick="redirectToLogin('edit-pattern.html')">Edit Pattern</button>
+
+
+        <a href="select-pattern.html" class="action-btn">Select Pattern</a>
+        <a href="question-bank.html" class="action-btn">Question Bank</a>
+        
+    </div>
+    
+
+</body>
+<script>
+    function goToEditPattern() {
+        let batch = prompt("Enter Batch (e.g., 2022 - 2025):");
+        let year = prompt("Enter Year (1, 2, or 3):");
+        let examType = prompt("Enter Exam Type (CIA1, CIA2, MODEL):");
+
+        if (batch && year && examType) {
+            window.location.href = `edit-pattern.html?batch=${batch}&year=${year}&exam=${examType}`;
+        } else {
+            alert("Please enter valid details.");
+        }
+    }
+
+    function redirectToLogin(targetPage) {
+        window.location.href = `login.html?redirect=${targetPage}`;
+    }
+</script>
+</html>

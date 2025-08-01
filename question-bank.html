@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Bank</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 20px;
+            padding: 0;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .content {
+            margin: 0 auto;
+            max-width: 800px;
+            padding: 10px;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 1200px;
+        }
+        h1, h2, h3 {
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 5px;
+            font-size: 14px;
+            color: white;
+            background: #ff6600;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s ease;
+        }
+        .btn:hover {
+            background: #cc5200;
+        }
+        .search-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        .search-container input, .search-container select {
+            padding: 10px;
+            width: 30%;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .question-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .question-table th, .question-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+        .question-table th {
+            background-color: #ff6600;
+            color: white;
+        }
+        .question-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .question-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        #pageInfo {
+            font-size: 16px;
+            color: #333;
+        }
+        .question-paper-page {
+            width: 100%;
+            max-width: 842px;
+            height: 595px;
+            margin: 0 auto;
+            padding: 15mm;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+            font-size: 12px;
+            background: white;
+        }
+        .question-column {
+            width: 50%;
+            padding: 0 8mm;
+            vertical-align: top;
+            box-sizing: border-box;
+        }
+        .column-left {
+            border-right: 1px dashed #999;
+        }
+        .question-item {
+            margin-bottom: 6px;
+            page-break-inside: avoid;
+        }
+        .section-header {
+            page-break-after: avoid;
+            page-break-before: auto;
+            text-align: center;
+            font-weight: bold;
+            margin: 6px 0 4px 0;
+        }
+        .section-header h3 {
+            font-size: 14px;
+            margin: 10px 0 4px 0;
+        }
+        .section-header p {
+            text-align: center;
+            font-size: 13px;
+            margin: 0 0 6px 0;
+        }
+        .question {
+            margin-bottom: 6px;
+            text-align: justify;
+        }
+        .question p {
+            margin: 4px 0;
+            font-size: 12px;
+            text-align: justify;
+        }
+        .accounting-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 4px 0;
+            font-size: 11px;
+            page-break-inside: avoid;
+        }
+        .accounting-table td {
+            border: 1px solid #000;
+            padding: 2px 4px;
+            vertical-align: top;
+        }
+        .mcq-options {
+            margin-left: 20px;
+        }
+        .mcq-option {
+            display: inline-block;
+            width: 45%;
+            margin-right: 5%;
+            font-size: 11px;
+            margin: 2px 0;
+        }
+        .time-info {
+            display: block;
+        }
+        .preview-container .question-paper-page {
+            border: 1px solid #999;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            padding: 15mm;
+            width: 842px;
+            height: 595px;
+            overflow: auto;
+        }
+        .preview-container table {
+            width: 100%;
+            border-collapse: collapse;
+            display: table;
+        }
+        .preview-container .question-column {
+            display: table-cell;
+        }
+        @media screen and (max-width: 900px) {
+            .preview-container .question-paper-page {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 297 / 210;
+            }
+        }
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                background: white;
+                font-family: "Times New Roman", serif;
+            }
+            .no-print, .container h1, .time-info {
+                display: none !important;
+            }
+            .question-paper-page {
+                width: 100%;
+                height: auto;
+                page-break-after: always;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 15mm;
+            }
+            @page :first {
+                margin-top: 0mm;
+                margin-bottom: 0mm;
+                margin-left: 15mm;
+                margin-right: 15mm;
+            }
+            @page {
+                @top-left { content: none; }
+                @top-center { content: none; }
+                @top-right { content: none; }
+                @bottom-left { content: none; }
+                @bottom-center { content: none; }
+                @bottom-right { content: none; }
+            }
+            @page :left {
+                margin-top: 0;
+                margin-bottom: 0;
+            }
+            @page :right {
+                margin-top: 0;
+                margin-bottom: 0;
+            }
+        }
+        .either-or-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .either-or-question {
+            flex: 1;
+        }
+        .either-or-question label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .two-column-container {
+            display: flex;
+            width: 100%;
+            font-family: "Times New Roman", serif;
+            font-size: 12px;
+        }
+        .column {
+            width: 50%;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+        .column-left {
+            border-right: 1px dashed #999;
+        }
+        .paper-header {
+            text-align: center;
+            margin-bottom: 10px;
+            page-break-after: avoid;
+        }
+        .paper-header h2 {
+            font-size: 18px;
+            margin: 4px 0;
+        }
+        .paper-header p {
+            margin: 2px 0;
+            font-size: 12px;
+        }
+        .section {
+            margin-bottom: 10px;
+        }
+        .section-instructions {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 6px;
+        }
+        .question-number {
+            font-weight: bold;
+        }
+        .either-or {
+            margin-left: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Question Bank</h1>
+        <div class="search-container">
+            <input type="text" id="searchBox" placeholder="Search by Subject Name..." onkeyup="filterQuestions()">
+            <input type="text" id="filterBatch" placeholder="Enter batch number (e.g., 2022-2023)..." onkeyup="filterQuestions()">
+        </div>
+        <table class="question-table" id="questionTable">
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Exam Type</th>
+                    <th>Q.P. Code</th>
+                    <th>Subject Name</th>
+                    <th>Batch</th>
+                    <th>Branch</th>
+                    <th>Semester</th>
+                    <th>Max Marks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="questionList"></tbody>
+        </table>
+        <div class="pagination">
+            <button class="btn" id="prevPage" onclick="prevPage()">Previous</button>
+            <span id="pageInfo">Page 1 of 1</span>
+            <button class="btn" id="nextPage" onclick="nextPage()">Next</button>
+        </div>
+        <button class="btn" onclick="clearFilters()">Clear Filters</button>
+        <a href="index.html" class="btn">⬅ Go Back</a>
+    </div>
+
+    <script>
+        let allQuestions = [];
+        function loadQuestions() {
+            let batch = document.getElementById("filterBatch").value.trim();
+            let subjectName = document.getElementById("searchBox").value.trim();
+            let query = `http://localhost:5000/get-questions`;
+            let params = [];
+            if (batch) params.push(`batch=${encodeURIComponent(batch)}`);
+            if (subjectName) params.push(`subject_name=${encodeURIComponent(subjectName)}`);
+            if (params.length > 0) {
+                query += `?${params.join('&')}`;
+            }
+            fetch(query)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!Array.isArray(data)) {
+                        throw new Error("Invalid data format received from server");
+                    }
+                    allQuestions = data;
+                    groupAndDisplayQuestions(allQuestions);
+                })
+                .catch(error => {
+                    alert("Failed to fetch questions. Please check the console for details.");
+                });
+        }
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        function displayPage(page, groupedQuestions) {
+            let questionList = document.getElementById("questionList");
+            questionList.innerHTML = "";
+            let startIndex = (page - 1) * rowsPerPage;
+            let endIndex = startIndex + rowsPerPage;
+            let groupedQuestionsArray = Object.values(groupedQuestions);
+            let paginatedGroups = groupedQuestionsArray.slice(startIndex, endIndex);
+            if (paginatedGroups.length === 0) {
+                questionList.innerHTML = `<tr><td colspan="9">No question papers found.</td></tr>`;
+                return;
+            }
+            paginatedGroups.forEach(group => {
+                let row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${group.year}</td>
+                    <td>${group.exam_type}</td>
+                    <td>${group.qp_code}</td>
+                    <td>${group.subject_name}</td>
+                    <td>${group.batch}</td>
+                    <td>${group.branch}</td>
+                    <td>${group.semester}</td>
+                    <td>${group.max_marks}</td>
+                    <td class="action-buttons">
+                        <button class="btn" onclick="viewQuestionPaper('${group.year}', '${group.exam_type}', '${group.qp_code}', '${group.subject_name}', '${group.batch}', '${group.branch}', '${group.semester}', '${group.max_marks}', '${group.exam_duration}', '${group.group_id}')">View</button>
+                    </td>
+                `;
+                questionList.appendChild(row);
+            });
+            let totalPages = Math.ceil(groupedQuestionsArray.length / rowsPerPage);
+            document.getElementById("pageInfo").innerText = `Page ${page} of ${totalPages}`;
+            document.getElementById("prevPage").disabled = page === 1;
+            document.getElementById("nextPage").disabled = page === totalPages;
+        }
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayPage(currentPage, groupedQuestions);
+            }
+        }
+        function nextPage() {
+            let totalPages = Math.ceil(Object.values(groupedQuestions).length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayPage(currentPage, groupedQuestions);
+            }
+        }
+        let groupedQuestions = {};
+        function groupAndDisplayQuestions(questions) {
+            groupedQuestions = {};
+            questions.forEach(q => {
+                let key = `${q.year}-${q.exam_type}-${q.qp_code}-${q.subject_name}-${q.batch}-${q.branch}-${q.semester}-${q.max_marks}-${q.group_id}`;
+                if (!groupedQuestions[key]) {
+                    groupedQuestions[key] = {
+                        year: q.year,
+                        exam_type: q.exam_type,
+                        qp_code: q.qp_code,
+                        subject_name: q.subject_name,
+                        batch: q.batch,
+                        branch: q.branch,
+                        semester: q.semester,
+                        max_marks: q.max_marks,
+                        exam_duration: q.exam_duration,
+                        group_id: q.group_id,
+                        questions: []
+                    };
+                }
+                groupedQuestions[key].questions.push(q);
+            });
+            currentPage = 1;
+            displayPage(currentPage, groupedQuestions);
+        }
+        function viewQuestionPaper(year, examType, qpCode, subjectName, batch, branch, semester, maxMarks, examDuration, groupId) {
+            fetch(`http://localhost:5000/get-questions-by-group?group_id=${groupId}`)
+                .then(response => response.json())
+                .then(filteredQuestions => {
+                    filteredQuestions.sort((a, b) => {
+                        if (a.question_number && b.question_number) {
+                            return a.question_number - b.question_number;
+                        }
+                        return 0;
+                    });
+                    let previewContent = generatePreviewContent(
+                        year, examType, qpCode, subjectName, batch, branch, semester,
+                        maxMarks, examDuration, filteredQuestions,
+                        filteredQuestions[0].question_count_a,
+                        filteredQuestions[0].question_count_b,
+                        filteredQuestions[0].question_count_c,
+                        filteredQuestions[0].section_instructions_a,
+                        filteredQuestions[0].section_instructions_b,
+                        filteredQuestions[0].section_instructions_c
+                    );
+                    let previewContainer = document.createElement("div");
+                    previewContainer.className = "preview-container";
+                    previewContainer.style.position = "fixed";
+                    previewContainer.style.top = "0";
+                    previewContainer.style.left = "0";
+                    previewContainer.style.width = "100%";
+                    previewContainer.style.height = "100%";
+                    previewContainer.style.backgroundColor = "rgba(0,0,0,0.8)";
+                    previewContainer.style.zIndex = "1000";
+                    previewContainer.style.overflow = "auto";
+                    previewContainer.style.display = "flex";
+                    previewContainer.style.flexDirection = "column";
+                    previewContainer.style.alignItems = "center";
+                    previewContainer.style.padding = "20px";
+                    let contentContainer = document.createElement("div");
+                    contentContainer.style.width = "100%";
+                    contentContainer.style.maxWidth = "842px";
+                    contentContainer.style.backgroundColor = "white";
+                    contentContainer.style.padding = "20px";
+                    contentContainer.style.borderRadius = "5px";
+                    contentContainer.style.boxShadow = "0 0 10px rgba(0,0,0,0.5)";
+                    contentContainer.innerHTML = previewContent + `
+                        <div style="text-align: center; margin-top: 20px;" class="no-print">
+                            <button id="downloadPdfBtn" style="padding: 10px 20px; margin-right: 10px; background: #ff6600; color: white; border: none; border-radius: 5px; cursor: pointer;">Download PDF</button>
+                            <button id="closePreviewBtn" style="padding: 10px 20px; background: #ccc; color: black; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+                        </div>
+                    `;
+                    previewContainer.appendChild(contentContainer);
+                    document.body.appendChild(previewContainer);
+                    document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+                        generatePDF(previewContent);
+                    });
+                    document.getElementById('closePreviewBtn').addEventListener('click', function() {
+                        document.body.removeChild(previewContainer);
+                    });
+                });
+        }
+        function generatePDF(previewContent) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title></title>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            background: white;
+                            font-family: "Times New Roman", serif;
+                        }
+                        .question-paper-page {
+                            width: 100%;
+                            margin: 0;
+                            padding: 15mm;
+                            page-break-after: always;
+                        }
+                        .question-column {
+                            width: 50%;
+                            padding: 0 8mm;
+                            vertical-align: top;
+                            box-sizing: border-box;
+                        }
+                        .column-left {
+                            border-right: 1px dashed #999;
+                        }
+                        .question-item {
+                            margin-bottom: 6px;
+                            page-break-inside: avoid;
+                        }
+                        .section-header {
+                            page-break-after: avoid;
+                            page-break-before: auto;
+                            text-align: center;
+                            font-weight: bold;
+                            margin: 6px 0 4px 0;
+                        }
+                        .section-header h3 {
+                            font-size: 14px;
+                            margin: 10px 0 4px 0;
+                        }
+                        .section-header p {
+                            text-align: center;
+                            font-size: 13px;
+                            margin: 0 0 6px 0;
+                        }
+                        .question {
+                            margin-bottom: 6px;
+                            text-align: justify;
+                        }
+                        .question p {
+                            margin: 4px 0;
+                            font-size: 12px;
+                            text-align: justify;
+                        }
+                        .accounting-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 4px 0;
+                            font-size: 11px;
+                            page-break-inside: avoid;
+                        }
+                        .accounting-table td {
+                            border: 1px solid #000;
+                            padding: 2px 4px;
+                            vertical-align: top;
+                        }
+                        .mcq-options {
+                            margin-left: 20px;
+                        }
+                        .mcq-option {
+                            display: inline-block;
+                            width: 45%;
+                            margin-right: 5%;
+                            font-size: 11px;
+                            margin: 2px 0;
+                        }
+                        .time-info {
+                            display: none;
+                        }
+                        @media print {
+                            @page {
+                                size: A4 landscape;
+                                margin: 15mm;
+                            }
+                            @page :first {
+                                margin-top: 0mm;
+                                margin-bottom: 0mm;
+                                margin-left: 15mm;
+                                margin-right: 15mm;
+                            }
+                            @page {
+                                @top-left { content: none; }
+                                @top-center { content: none; }
+                                @top-right { content: none; }
+                                @bottom-left { content: none; }
+                                @bottom-center { content: none; }
+                                @bottom-right { content: none; }
+                            }
+                            body {
+                                margin: 0;
+                                padding: 0;
+                            }
+                            .question-paper-page {
+                                page-break-after: always;
+                            }
+                            .time-info {
+                                display: none !important;
+                            }
+                            @page :left {
+                                margin-top: 0;
+                                margin-bottom: 0;
+                            }
+                            @page :right {
+                                margin-top: 0;
+                                margin-bottom: 0;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${previewContent}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.onload = function() {
+                printWindow.focus();
+                printWindow.print();
+                printWindow.close();
+            };
+            setTimeout(() => {
+                printWindow.focus();
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+        function generatePreviewContent(year, examType, qpCode, subjectName, batch, branch, semester, maxMarks, examDuration, questions, questionCountA, questionCountB, questionCountC, sectionInstructionsA, sectionInstructionsB, sectionInstructionsC) {
+            // Track assigned questions to ensure uniqueness
+            const assignedQuestionIds = new Set();
+
+            // Log all questions for debugging
+            console.log("All questions:", questions.map(q => ({
+                id: q.id,
+                question_number: q.question_number,
+                section: q.section,
+                marks: q.marks,
+                question_text: q.question_text
+            })));
+
+            // Define sections with strict filtering
+            const sections = {
+                A: {
+                    questions: questions.filter(q => {
+                        if (assignedQuestionIds.has(q.id)) return false;
+                        const isSectionA = (q.section && q.section === "A") || (!q.section && q.marks <= 2);
+                        if (isSectionA && q.marks !== undefined) {
+                            assignedQuestionIds.add(q.id);
+                            console.log(`Assigned to Section A: ID=${q.id}, Marks=${q.marks}, Question=${q.question_text}`);
+                            return true;
+                        }
+                        return false;
+                    }),
+                    count: questionCountA,
+                    marksPerQuestion: questions.find(q => (q.section === "A" || q.marks <= 2))?.marks || 1,
+                    instructions: sectionInstructionsA
+                },
+                B: {
+                    questions: questions.filter(q => {
+                        if (assignedQuestionIds.has(q.id)) return false;
+                        const isSectionB = (q.section && q.section === "B") || (!q.section && q.marks > 2 && q.marks <= 7);
+                        if (isSectionB && q.marks !== undefined) {
+                            // Warn if a Section C question is being assigned to Section B
+                            if (q.section === "C") {
+                                console.warn(`Warning: Section C question assigned to Section B: ID=${q.id}, Marks=${q.marks}, Question=${q.question_text}`);
+                            }
+                            assignedQuestionIds.add(q.id);
+                            console.log(`Assigned to Section B: ID=${q.id}, Marks=${q.marks}, Question=${q.question_text}`);
+                            return true;
+                        }
+                        return false;
+                    }),
+                    count: questionCountB,
+                    marksPerQuestion: questions.find(q => (q.section === "B" || (q.marks > 2 && q.marks <= 7)))?.marks || 5,
+                    instructions: sectionInstructionsB
+                },
+                C: {
+                    questions: questions.filter(q => {
+                        if (assignedQuestionIds.has(q.id)) return false;
+                        const isSectionC = (q.section && q.section === "C") || (!q.section && q.marks > 7);
+                        if (isSectionC && q.marks !== undefined) {
+                            assignedQuestionIds.add(q.id);
+                            console.log(`Assigned to Section C: ID=${q.id}, Marks=${q.marks}, Question=${q.question_text}`);
+                            return true;
+                        }
+                        return false;
+                    }),
+                    count: questionCountC,
+                    marksPerQuestion: questions.find(q => (q.section === "C" || q.marks > 7))?.marks || 10,
+                    instructions: sectionInstructionsC
+                }
+            };
+
+            // Log section assignments
+            console.log("Section A questions:", sections.A.questions.map(q => ({ id: q.id, marks: q.marks, question: q.question_text })));
+            console.log("Section B questions:", sections.B.questions.map(q => ({ id: q.id, marks: q.marks, question: q.question_text })));
+            console.log("Section C questions:", sections.C.questions.map(q => ({ id: q.id, marks: q.marks, question: q.question_text })));
+
+            // Log unassigned questions for debugging
+            const unassignedQuestions = questions.filter(q => !assignedQuestionIds.has(q.id));
+            if (unassignedQuestions.length > 0) {
+                console.warn("Unassigned questions:", unassignedQuestions.map(q => ({
+                    id: q.id,
+                    marks: q.marks,
+                    section: q.section,
+                    question: q.question_text
+                })));
+            }
+
+            // Validate section counts
+            if (sections.A.questions.length !== questionCountA) {
+                console.warn(`Section A has ${sections.A.questions.length} questions, expected ${questionCountA}`);
+            }
+            if (sections.B.questions.length !== questionCountB) {
+                console.warn(`Section B has ${sections.B.questions.length} questions, expected ${questionCountB}`);
+            }
+            if (sections.C.questions.length !== questionCountC) {
+                console.warn(`Section C has ${sections.C.questions.length} questions, expected ${questionCountC}`);
+            }
+
+            const sectionOrder = ['A', 'B', 'C'];
+            const linesPerColumn = 40;
+            let pages = [];
+            let currentPage = { column1: [], column2: [], column1Lines: 0, column2Lines: 0 };
+            let questionNumber = 1;
+            let isFirstPage = true;
+            const headerLines = 7;
+
+            // Prepare all items (section headers and questions) in order
+            let allItems = [];
+            for (const sectionKey of sectionOrder) {
+                const sectionData = sections[sectionKey];
+                if (sectionData.questions.length === 0) continue;
+
+                // Add section header
+                const totalMarks = sectionData.count * sectionData.marksPerQuestion;
+                const sectionHeader = {
+                    type: 'sectionHeader',
+                    content: `
+                        <div class="section-header">
+                            <h3>SECTION - ${sectionKey} (${sectionData.count} × ${sectionData.marksPerQuestion} = ${totalMarks} Marks)</h3>
+                            <p>
+                                <strong>${sectionData.instructions}</strong><br>
+                                ALL QUESTIONS CARRY EQUAL MARKS
+                            </p>
+                        </div>
+                    `,
+                    lines: 4,
+                    sectionKey: sectionKey
+                };
+                allItems.push(sectionHeader);
+
+                // Add questions for this section
+                for (const q of sectionData.questions) {
+                    let questionHtml;
+                    if (q.question_type === "MCQ") {
+                        const choices = q.choices ? JSON.parse(q.choices) : {};
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. ${formatTableOrText(q.question_text)}
+                            </p>
+                            <div style="margin-left: 20px;" class="mcq-options">
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(a) ${choices.A || ""}</p>
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(b) ${choices.B || ""}</p>
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(c) ${choices.C || ""}</p>
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(d) ${choices.D || ""}</p>
+                            </div>
+                        `;
+                    } else if (q.question_type === "TRUE-FALSE") {
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. ${formatTableOrText(q.question_text)} <br>
+                                <span style="margin-left: 20px;">Answer: True / False</span>
+                            </p>
+                        `;
+                    } else if (q.question_type === "EITHER-OR") {
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. (a) ${formatTableOrText(q.question_text_a)}
+                            </p>
+                            <p style="text-align: center; margin: 4px 0; font-size: 12px; font-style: italic;">OR</p>
+                            <p style="text-align: justify; margin: 4px 0 12px 0; font-size: 12px;">
+                                (b) ${formatTableOrText(q.question_text_b)}
+                            </p>
+                        `;
+                    } else {
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. ${formatTableOrText(q.question_text)}
+                            </p>
+                        `;
+                    }
+                    const questionLines = estimateLines(questionHtml);
+                    allItems.push({
+                        type: 'question',
+                        content: `<div class="question-item">${questionHtml}</div>`,
+                        lines: questionLines,
+                        sectionKey: sectionKey
+                    });
+                    questionNumber++;
+                }
+            }
+
+            // Distribute items across pages and columns sequentially
+            let itemIndex = 0;
+            while (itemIndex < allItems.length) {
+                let effectiveLinesPerColumn = linesPerColumn;
+                if (isFirstPage && currentPage.column1.length === 0 && currentPage.column2.length === 0) {
+                    effectiveLinesPerColumn -= headerLines;
+                }
+
+                // Try to add to Column 1
+                if (currentPage.column1Lines + allItems[itemIndex].lines <= effectiveLinesPerColumn) {
+                    currentPage.column1.push(allItems[itemIndex]);
+                    currentPage.column1Lines += allItems[itemIndex].lines;
+                    itemIndex++;
+                    continue;
+                }
+
+                // Column 1 is full or item doesn't fit, try Column 2
+                if (currentPage.column2Lines + allItems[itemIndex].lines <= linesPerColumn) {
+                    currentPage.column2.push(allItems[itemIndex]);
+                    currentPage.column2Lines += allItems[itemIndex].lines;
+                    itemIndex++;
+                    continue;
+                }
+
+                // Both columns are full or item doesn't fit, start a new page
+                pages.push(currentPage);
+                currentPage = { column1: [], column2: [], column1Lines: 0, column2Lines: 0 };
+                isFirstPage = false;
+            }
+
+            // Add the last page if it has content
+            if (currentPage.column1.length > 0 || currentPage.column2.length > 0) {
+                pages.push(currentPage);
+            }
+
+            // Generate HTML for all pages
+            let fullHtml = '';
+            pages.forEach((page, pageIndex) => {
+                let column1Content = page.column1.map(item => item.content).join('');
+                let column2Content = page.column2.map(item => item.content).join('');
+                const headerHtml = pageIndex === 0 ? `
+                    <div style="text-align: center; margin-bottom: 8px; page-break-after: avoid;">
+                        <p style="font-weight: bold; margin: 0; padding: 0; font-size: 12px;">(Blooms Taxonomy Knowledge level up to K4 followed)</p>
+                        <p style="margin: 0; padding: 0; font-size: 12px;">
+                            <strong>Reg.No: _____________</strong>  
+                            <span style="margin-left: 50px;"><strong>Q.P. CODE: ${qpCode}</strong></span>
+                        </p>
+                        <h2 style="margin: 4px 0; padding: 0; font-size: 18px;">HINDUSTHAN COLLEGE OF ARTS AND SCIENCE (AUTONOMOUS)</h2>
+                        <p style="margin: 0; padding: 0; font-size: 12px;">(${semester})</p>
+                        <p style="margin: 0; padding: 0; font-size: 12px;"><strong>BRANCH: ${branch}</strong></p>
+                        <h3 style="margin: 6px 0; padding: 0; font-size: 16px;"><strong>${subjectName}</strong></h3>
+                        <p class="time-info" style="margin: 0; padding: 0; font-size: 12px;">
+                            <strong>Time:</strong> ${examDuration} 
+                            <span style="margin-left: 50px;"><strong>Maximum: ${maxMarks} Marks</strong></span>
+                        </p>
+                        <hr style="margin: 6px 0; border: 0.5px solid #000;">
+                    </div>
+                ` : '';
+                fullHtml += `
+                    <div class="question-paper-page">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td class="question-column column-left">
+                                    <div style="page-break-inside: avoid;">
+                                        ${pageIndex === 0 ? headerHtml : ''}
+                                        ${column1Content}
+                                    </div>
+                                </td>
+                                <td class="question-column">
+                                    <div style="page-break-inside: avoid;">
+                                        ${column2Content}
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
+            });
+            return fullHtml;
+        }
+        function estimateLines(html) {
+            let lines = 1;
+            if (html.includes('<table')) lines += 2;
+            const paragraphs = (html.match(/<p/g) || []).length;
+            lines += paragraphs - 1;
+            if (html.includes('mcq-options')) lines += 1;
+            if (html.includes('EITHER-OR')) lines += 2;
+            return Math.max(1, lines);
+        }
+        function formatTableOrText(text) {
+            if (!text) return "No content";
+            if (text.includes('|')) {
+                return formatTableQuestion(text);
+            }
+            return text;
+        }
+        function formatTableQuestion(tableText) {
+            if (!tableText) return "No table content";
+            let rows = tableText.split('\n').filter(row => row.trim() !== '');
+            let tableHtml = '<table class="accounting-table">';
+            rows.forEach(row => {
+                let cells = row.split('|').map(cell => cell.trim());
+                tableHtml += '<tr>';
+                cells.forEach(cell => {
+                    tableHtml += `<td>${cell}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            tableHtml += '</table>';
+            return tableHtml;
+        }
+        function filterQuestions() {
+            let searchQuery = document.getElementById('searchBox').value.toLowerCase();
+            let selectedBatch = document.getElementById('filterBatch').value.trim();
+            let filteredQuestions = allQuestions.filter(q => {
+                let subject = q.subject_name.toLowerCase();
+                let qpCode = q.qp_code.toLowerCase();
+                let batch = q.batch.toString();
+                let matchesSearch = subject.includes(searchQuery) || qpCode.includes(searchQuery);
+                let matchesBatch = selectedBatch === "" || batch === selectedBatch;
+                return matchesSearch && matchesBatch;
+            });
+            groupAndDisplayQuestions(filteredQuestions);
+        }
+        function clearFilters() {
+            document.getElementById('searchBox').value = "";
+            document.getElementById('filterBatch').value = "";
+            filterQuestions();
+        }
+        window.onload = loadQuestions;
+    </script>
+</body>
+</html>

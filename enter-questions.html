@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Questions</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 800px;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+        .header-section {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ccc;
+        }
+        .header-section input {
+            display: block;
+            width: 80%;
+            margin: 5px auto;
+            padding: 8px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+            text-align: left;
+        }
+        .section h3 {
+            background: #ff6600;
+            color: white;
+            padding: 5px;
+            border-radius: 3px;
+            text-align: center;
+        }
+        .input-field {
+            width: 90%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .btn {
+            margin-top: 15px;
+            padding: 10px;
+            font-size: 16px;
+            background: #ff6600;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #cc5200;
+        }
+        .preview-container {
+            display: none; /* Hidden by default */
+            background: white;
+            padding: 0;
+            margin: 0;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: left;
+            width: 90%;
+            max-width: 842px;
+        }
+        .mcqChoices {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .mcqChoices input {
+            width: 120px;
+            padding: 5px;
+        }
+        .preview-container p {
+            text-align: justify;
+            margin: 5px 0;
+        }
+        .preview-container .either-or-question {
+            margin-left: 20px;
+            gap: 10px;
+        }
+        .either-or-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .either-or-question {
+            flex: 1;
+        }
+        .either-or-question label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .taxonomy-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .taxonomy-section h4 {
+            margin-top: 0;
+            color: #333;
+        }
+        .taxonomy-section ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .taxonomy-section ul li {
+            margin-bottom: 5px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 800px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        /* Styles for question paper layout (from question-bank.html) */
+        .question-paper-page {
+            width: 100%;
+            max-width: 842px;
+            height: 595px;
+            margin: 0 auto;
+            padding: 15mm;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
+            font-size: 12px;
+            background: white;
+        }
+        .question-column {
+            width: 50%;
+            padding: 0 8mm;
+            vertical-align: top;
+            box-sizing: border-box;
+        }
+        .column-left {
+            border-right: 1px dashed #999;
+        }
+        .question-item {
+            margin-bottom: 6px;
+            page-break-inside: avoid;
+        }
+        .section-header {
+            page-break-after: avoid;
+            page-break-before: auto;
+            text-align: center;
+            font-weight: bold;
+            margin: 6px 0 4px 0;
+        }
+        .section-header h3 {
+            font-size: 14px;
+            margin: 10px 0 4px 0;
+        }
+        .section-header p {
+            text-align: center;
+            font-size: 13px;
+            margin: 0 0 6px 0;
+        }
+        .question {
+            margin-bottom: 6px;
+            text-align: justify;
+        }
+        .question p {
+            margin: 4px 0;
+            font-size: 12px;
+            text-align: justify;
+        }
+        .accounting-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 4px 0;
+            font-size: 11px;
+            page-break-inside: avoid;
+        }
+        .accounting-table td {
+            border: 1px solid #000;
+            padding: 2px 4px;
+            vertical-align: top;
+        }
+        .mcq-options {
+            margin-left: 20px;
+        }
+        .mcq-option {
+            display: inline-block;
+            width: 45%;
+            margin-right: 5%;
+            font-size: 11px;
+            margin: 2px 0;
+        }
+        .time-info {
+            display: block;
+        }
+        .preview-container .question-paper-page {
+            border: 1px solid #999;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            padding: 15mm;
+            width: 842px;
+            height: 595px;
+            overflow: auto;
+        }
+        .preview-container table {
+            width: 100%;
+            border-collapse: collapse;
+            display: table;
+        }
+        .preview-container .question-column {
+            display: table-cell;
+        }
+        @media screen and (max-width: 900px) {
+            .preview-container .question-paper-page {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 297 / 210;
+            }
+        }
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                background: white;
+                font-family: "Times New Roman", serif;
+            }
+            .no-print, .container h1, .time-info {
+                display: none !important;
+            }
+            .question-paper-page {
+                width: 100%;
+                height: auto;
+                page-break-after: always;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 15mm;
+            }
+            @page :first {
+                margin-top: 0mm;
+                margin-bottom: 0mm;
+                margin-left: 15mm;
+                margin-right: 15mm;
+            }
+            @page {
+                @top-left { content: none; }
+                @top-center { content: none; }
+                @top-right { content: none; }
+                @bottom-left { content: none; }
+                @bottom-center { content: none; }
+                @bottom-right { content: none; }
+            }
+            @page :left {
+                margin-top: 0;
+                margin-bottom: 0;
+            }
+            @page :right {
+                margin-top: 0;
+                margin-bottom: 0;
+            }
+        }
+        .question-input-container {
+            margin-bottom: 10px;
+        }
+        .format-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        textarea.input-field {
+            width: 100%;
+            min-height: 80px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 id="pageTitle">Enter Questions</h2>
+        <div class="header-section">
+            <input type="text" id="examDuration" placeholder="Enter Exam Duration">
+            <input type="text" id="qpCode" placeholder="Enter Q.P. Code">
+            <input type="text" id="subjectTitle" placeholder="Enter Subject Name">
+            <input type="text" id="semester" placeholder="Enter Semester">
+            <input type="text" id="branch" placeholder="Enter Branch">
+            <input type="text" id="maxMarks" placeholder="Enter Maximum Marks">
+            <button class="btn" id="bloomsTaxonomyBtn" style="margin-top: 10px;">Bloom's Taxonomy</button>
+        </div>
+        <div id="bloomsTaxonomyModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>Bloom's Taxonomy Rules</h3>
+                <form id="bloomsTaxonomyForm">
+                    <div class="taxonomy-section">
+                        <h4>1. Remember (Recall Facts and Basic Concepts)</h4>
+                        <p><strong>Description:</strong> Questions at this level test the ability to recall information.</p>
+                        <p><strong>Key Verbs:</strong> Define, list, identify, name, recall, state, match, memorize.</p>
+                        <p><strong>Examples:</strong></p>
+                        <ul>
+                            <li>What is the capital of France?</li>
+                            <li>List the steps of the water cycle.</li>
+                            <li>Define the term "photosynthesis."</li>
+                            <li>Who wrote <em>Romeo and Juliet</em>?</li>
+                            <li>Match the following terms to their definitions.</li>
+                        </ul>
+                    </div>
+                    <div class="taxonomy-section">
+                        <h4>2. Understand (Explain Ideas or Concepts)</h4>
+                        <p><strong>Description:</strong> Questions at this level test comprehension and the ability to explain ideas.</p>
+                        <p><strong>Key Verbs:</strong> Explain, summarize, describe, interpret, paraphrase, compare, contrast.</p>
+                        <p><strong>Examples:</strong></p>
+                        <ul>
+                            <li>Explain the main idea of the story in your own words.</li>
+                            <li>Summarize the process of cellular respiration.</li>
+                            <li>How would you describe the theme of this poem?</li>
+                            <li>Compare and contrast mitosis and meiosis.</li>
+                            <li>What does this graph represent?</li>
+                        </ul>
+                    </div>
+                    <div class="taxonomy-section">
+                        <h4>3. Apply (Use Information in New Situations)</h4>
+                        <p><strong>Description:</strong> Questions at this level test the ability to use knowledge in practical or new contexts.</p>
+                        <p><strong>Key Verbs:</strong> Apply, solve, use, demonstrate, calculate, implement, illustrate.</p>
+                        <p><strong>Examples:</strong></p>
+                        <ul>
+                            <li>How would you use the Pythagorean theorem to solve this problem?</li>
+                            <li>Apply the concept of supply and demand to this real-world scenario.</li>
+                            <li>Solve this equation using the quadratic formula.</li>
+                            <li>Demonstrate how you would conduct this experiment.</li>
+                            <li>Calculate the area of this irregular shape.</li>
+                        </ul>
+                    </div>
+                    <div class="taxonomy-section">
+                        <h4>4. Analyze (Draw Connections Among Ideas)</h4>
+                        <p><strong>Description:</strong> Questions at this level test the ability to break down information and identify relationships.</p>
+                        <p><strong>Key Verbs:</strong> Analyze, differentiate, organize, compare, contrast, categorize, examine.</p>
+                        <p><strong>Examples:</strong></p>
+                        <ul>
+                            <li>Analyze the causes and effects of World War I.</li>
+                            <li>How does the author use symbolism in this story?</li>
+                            <li>Differentiate between renewable and non-renewable energy sources.</li>
+                            <li>Organize these events in chronological order.</li>
+                            <li>What patterns can you identify in this data set?</li>
+                        </ul>
+                    </div>
+                    <div class="taxonomy-section">
+                        <h4>5. Evaluate (Justify a Decision or Course of Action)</h4>
+                        <p><strong>Description:</strong> Questions at this level test the ability to make judgments or critique based on evidence.</p>
+                        <p><strong>Key Verbs:</strong> Evaluate, judge, critique, justify, defend, argue, assess.</p>
+                        <p><strong>Examples:</strong></p>
+                        <ul>
+                            <li>Evaluate the effectiveness of this character's decision.</li>
+                            <li>Do you agree with the author's perspective? Justify your answer.</li>
+                            <li>Critique the design of this experiment. What could be improved?</li>
+                            <li>Which solution is more effective? Defend your choice.</li>
+                            <li>Assess the validity of this argument.</li>
+                        </ul>
+                    </div>
+                    <div class="taxonomy-section">
+                        <h4>6. Create (Produce New or Original Work)</h4>
+                        <p><strong>Description:</strong> Questions at this level test the ability to synthesize information and create something new.</p>
+                        <p><strong>Key Verbs:</strong> Create, design, construct, develop, compose, invent, propose.</p>
+                        <p><strong>Examples:</strong></p>
+                        <ul>
+                            <li>Create a model to represent the solar system.</li>
+                            <li>Design an experiment to test this hypothesis.</li>
+                            <li>Compose a poem about nature.</li>
+                            <li>Develop a plan to reduce waste in your community.</li>
+                            <li>Propose a solution to this environmental issue.</li>
+                        </ul>
+                    </div>
+                    <div class="taxonomy-section">
+                        <h4>Tips for Creating Effective Questions</h4>
+                        <ul>
+                            <li><strong>Align with Learning Objectives:</strong> Ensure questions match the intended cognitive level of the lesson or assessment.</li>
+                            <li><strong>Use Clear and Specific Language:</strong> Avoid ambiguity; make sure students understand what is being asked.</li>
+                            <li><strong>Progress from Lower to Higher Levels:</strong> Start with "Remember" and "Understand" questions before moving to higher-order thinking.</li>
+                            <li><strong>Encourage Critical Thinking:</strong> Use open-ended questions to promote deeper analysis and discussion.</li>
+                            <li><strong>Adapt to the Audience:</strong> Tailor questions to the age, grade level, and prior knowledge of the students.</li>
+                            <li><strong>Incorporate Real-World Contexts:</strong> Use scenarios or problems that are relevant to students' lives.</li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div id="questionsContainer"></div>
+        <div id="question-list"></div>
+        <button class="btn" onclick="saveQuestions()">Save Questions</button>
+        <button class="btn" onclick="previewQuestions()">Preview</button>
+    </div>
+    <script>
+        let urlParams = new URLSearchParams(window.location.search);
+        let selectedYear = urlParams.get("year");
+        let selectedExam = urlParams.get("exam");
+        let questionsContainer = document.getElementById("questionsContainer");
+        document.getElementById("pageTitle").innerText = `Enter Questions - Year ${selectedYear}, ${selectedExam}`;
+        function generateQuestionFields() {
+    questionsContainer.innerHTML = ""; // Clear previous content
+
+    let batch = urlParams.get("batch");
+    let patternKey = `pattern_${batch}_${selectedYear}_${selectedExam}`;
+
+    let savedPattern = localStorage.getItem(patternKey);
+
+    if (!savedPattern) {
+        alert("No saved pattern found. Please set the pattern first.");
+        return;
+    }
+
+    let questionPattern = JSON.parse(savedPattern);
+    let sections = { "A": [], "B": [], "C": [] };
+
+    questionPattern.forEach(q => {
+        let sectionKey = q.marks <= 2 ? "A" : q.marks <= 7 ? "B" : "C";
+
+        let questionsHTML = "";
+        for (let i = 1; i <= q.count; i++) {
+            questionsHTML += `
+                <div class="question-block">
+                    <p><strong>Question ${i}:</strong></p>
+                    <div class="question-input-container">
+                        ${q.type === "EITHER-OR" ? `
+                            <div class="either-or-container">
+                                <div class="either-or-question">
+                                    <label>Question A:</label>
+                                    <textarea class="input-field question-input-a" 
+                                        placeholder="Enter question (use | for table columns and new lines for rows)" 
+                                        data-type="${q.type}" data-marks="${q.marks}" rows="4"></textarea>
+                                </div>
+                                <div class="either-or-question">
+                                    <label>Question B:</label>
+                                    <textarea class="input-field question-input-b" 
+                                        placeholder="Enter question (use | for table columns and new lines for rows)" 
+                                        data-type="${q.type}" data-marks="${q.marks}" rows="4"></textarea>
+                                </div>
+                            </div>
+                        ` : `
+                            <textarea class="input-field question-input" 
+                                placeholder="Enter question (use | for table columns and new lines for rows)" 
+                                data-type="${q.type}" data-marks="${q.marks}" rows="4"></textarea>
+                        `}
+                        ${q.type === "MCQ" ? `
+                            <div class="mcqChoices">
+                                <input type="text" class="input-field" placeholder="Option A">
+                                <input type="text" class="input-field" placeholder="Option B">
+                                <input type="text" class="input-field" placeholder="Option C">
+                                <input type="text" class="input-field" placeholder="Option D">
+                            </div>
+                        ` : ""}
+                    </div>
+                    <p class="format-hint">Tip: Use | to separate columns and new lines for rows to create tables</p>
+                </div>
+            `;
+        }
+        sections[sectionKey].push(questionsHTML);
+    });
+
+    if (sections["A"].length) {
+        questionsContainer.innerHTML += `
+            <div class="section">
+                <h3>SECTION - A</h3>
+                <input type="number" class="input-field section-meta" id="questionCountA" placeholder="Enter No. of Questions for Section A">
+                <input type="number" class="input-field section-meta" id="marksPerQuestionA" placeholder="Enter Marks per Question">
+                <input type="text" class="input-field section-meta" id="sectionInstructionsA" placeholder="Enter Instructions for Section A">
+                ${sections["A"].join("")}
+            </div>`;
+    }
+
+    if (sections["B"].length) {
+        questionsContainer.innerHTML += `
+            <div class="section">
+                <h3>SECTION - B</h3>
+                <input type="number" class="input-field section-meta" id="questionCountB" placeholder="Enter No. of Questions for Section B">
+                <input type="number" class="input-field section-meta" id="marksPerQuestionB" placeholder="Enter Marks per Question">
+                <input type="text" class="input-field section-meta" id="sectionInstructionsB" placeholder="Enter Instructions for Section B">
+                ${sections["B"].join("")}
+            </div>`;
+    }
+
+    if (sections["C"].length) {
+        questionsContainer.innerHTML += `
+            <div class="section">
+                <h3>SECTION - C</h3>
+                <input type="number" class="input-field section-meta" id="questionCountC" placeholder="Enter No. of Questions for Section C">
+                <input type="number" class="input-field section-meta" id="marksPerQuestionC" placeholder="Enter Marks per Question">
+                <input type="text" class="input-field section-meta" id="sectionInstructionsC" placeholder="Enter Instructions for Section C">
+                ${sections["C"].join("")}
+            </div>`;
+    }
+}
+        function saveQuestions() {
+            let batch = urlParams.get("batch");
+            let qpCode = document.getElementById("qpCode").value.trim();
+            let subjectName = document.getElementById("subjectTitle").value.trim();
+            let examDuration = document.getElementById("examDuration").value.trim();
+            let semester = document.getElementById("semester").value.trim();
+            let branch = document.getElementById("branch").value.trim();
+            let maxMarks = document.getElementById("maxMarks").value.trim();
+            if (!qpCode || !subjectName) {
+                alert("Please enter Q.P. Code and Subject Name before saving questions.");
+                return;
+            }
+            let inputs = document.querySelectorAll(".question-block");
+            let questions = [];
+            let timestamp = new Date().toISOString();
+            let groupId = generateGroupId();
+            inputs.forEach(input => {
+                let type = input.querySelector(".question-input")?.getAttribute("data-type") || 
+                           input.querySelector(".question-input-a")?.getAttribute("data-type");
+                let questionTextA = input.querySelector(".question-input-a")?.value.trim();
+                let questionTextB = input.querySelector(".question-input-b")?.value.trim();
+                let questionText = input.querySelector(".question-input")?.value.trim();
+                let marks = input.querySelector(".question-input")?.getAttribute("data-marks") || 
+                            input.querySelector(".question-input-a")?.getAttribute("data-marks");
+                if ((type === "EITHER-OR" && (!questionTextA || !questionTextB)) || 
+                    (type !== "EITHER-OR" && !questionText)) {
+                    return;
+                }
+                let question = {
+                    batch: batch,
+                    year: selectedYear,
+                    examType: selectedExam,
+                    qp_code: qpCode,
+                    subject_name: subjectName,
+                    questionType: type,
+                    questionText: type === "EITHER-OR" ? null : questionText,
+                    questionTextA: type === "EITHER-OR" ? questionTextA : null,
+                    questionTextB: type === "EITHER-OR" ? questionTextB : null,
+                    marks: marks,
+                    choices: null,
+                    exam_duration: examDuration,
+                    semester: semester,
+                    branch: branch,
+                    max_marks: maxMarks,
+                    created_at: timestamp,
+                    group_id: groupId,
+                    section_instructions_a: document.getElementById("sectionInstructionsA")?.value || "Answer ALL Questions",
+                    section_instructions_b: document.getElementById("sectionInstructionsB")?.value || "Answer ALL Questions",
+                    section_instructions_c: document.getElementById("sectionInstructionsC")?.value || "Answer Any TWO Questions out of THREE",
+                    question_count_a: parseInt(document.getElementById("questionCountA")?.value) || 0,
+                    question_count_b: parseInt(document.getElementById("questionCountB")?.value) || 0,
+                    question_count_c: parseInt(document.getElementById("questionCountC")?.value) || 0
+                };
+                if (type === "MCQ") {
+                    let choices = input.querySelectorAll(".mcqChoices input");
+                    question.choices = JSON.stringify({
+                        A: choices[0].value.trim(),
+                        B: choices[1].value.trim(),
+                        C: choices[2].value.trim(),
+                        D: choices[3].value.trim()
+                    });
+                }
+                questions.push(question);
+            });
+            if (questions.length === 0) {
+                alert("No valid questions to save!");
+                return;
+            }
+            fetch('http://localhost:5000/save-question', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(questions)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(data => {
+                console.log("Save response:", data);
+                alert("Questions saved successfully!");
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Failed to save questions. Please check the console for details.");
+            });
+        }
+        function previewQuestions() {
+            console.log("Preview function called");
+            let questionBlocks = document.querySelectorAll(".question-block");
+            let questions = [];
+            let questionCountA = parseInt(document.getElementById("questionCountA")?.value) || 0;
+            let questionCountB = parseInt(document.getElementById("questionCountB")?.value) || 0;
+            let questionCountC = parseInt(document.getElementById("questionCountC")?.value) || 0;
+            let marksPerQuestionA = parseInt(document.getElementById("marksPerQuestionA")?.value) || 1;
+            let marksPerQuestionB = parseInt(document.getElementById("marksPerQuestionB")?.value) || 5;
+            let marksPerQuestionC = parseInt(document.getElementById("marksPerQuestionC")?.value) || 10;
+            let sectionInstructionsA = document.getElementById("sectionInstructionsA")?.value || "Answer ALL Questions";
+            let sectionInstructionsB = document.getElementById("sectionInstructionsB")?.value || "Answer ALL Questions";
+            let sectionInstructionsC = document.getElementById("sectionInstructionsC")?.value || "Answer Any TWO Questions out of THREE";
+            questionBlocks.forEach((block, index) => {
+                let type = block.querySelector(".question-input")?.getAttribute("data-type") || 
+                           block.querySelector(".question-input-a")?.getAttribute("data-type");
+                let questionTextA = block.querySelector(".question-input-a")?.value.trim();
+                let questionTextB = block.querySelector(".question-input-b")?.value.trim();
+                let questionText = block.querySelector(".question-input")?.value.trim();
+                let marks = block.querySelector(".question-input")?.getAttribute("data-marks") || 
+                            block.querySelector(".question-input-a")?.getAttribute("data-marks");
+                if ((type === "EITHER-OR" && (!questionTextA || !questionTextB)) || 
+                    (type !== "EITHER-OR" && !questionText)) {
+                    console.log(`Skipping invalid question at index ${index}`);
+                    return;
+                }
+                let question = {
+                    question_type: type,
+                    question_text: type === "EITHER-OR" ? null : questionText,
+                    question_text_a: type === "EITHER-OR" ? questionTextA : null,
+                    question_text_b: type === "EITHER-OR" ? questionTextB : null,
+                    marks: marks,
+                    choices: null
+                };
+                if (type === "MCQ") {
+                    let choices = block.querySelectorAll(".mcqChoices input");
+                    question.choices = JSON.stringify({
+                        A: choices[0].value.trim(),
+                        B: choices[1].value.trim(),
+                        C: choices[2].value.trim(),
+                        D: choices[3].value.trim()
+                    });
+                }
+                questions.push(question);
+            });
+            if (questions.length === 0) {
+                console.log("No valid questions to preview!");
+                alert("No valid questions to preview!");
+                return;
+            }
+            console.log("Questions processed:", questions);
+            let previewContent = generatePreviewContent(
+                selectedYear,
+                selectedExam,
+                document.getElementById("qpCode").value.trim(),
+                document.getElementById("subjectTitle").value.trim(),
+                urlParams.get("batch"),
+                document.getElementById("branch").value.trim(),
+                document.getElementById("semester").value.trim(),
+                document.getElementById("maxMarks").value.trim(),
+                document.getElementById("examDuration").value.trim(),
+                questions,
+                questionCountA,
+                questionCountB,
+                questionCountC,
+                marksPerQuestionA,
+                marksPerQuestionB,
+                marksPerQuestionC,
+                sectionInstructionsA,
+                sectionInstructionsB,
+                sectionInstructionsC
+            );
+            console.log("Generated preview HTML:", previewContent);
+            const previewContainer = document.createElement("div");
+            previewContainer.className = "preview-container";
+            previewContainer.style.position = "fixed";
+            previewContainer.style.top = "0";
+            previewContainer.style.left = "0";
+            previewContainer.style.width = "100%";
+            previewContainer.style.height = "100%";
+            previewContainer.style.backgroundColor = "rgba(0,0,0,0.8)";
+            previewContainer.style.zIndex = "1000";
+            previewContainer.style.overflow = "auto";
+            previewContainer.style.display = "flex";
+            previewContainer.style.flexDirection = "column";
+            previewContainer.style.alignItems = "center";
+            previewContainer.style.padding = "20px";
+            const contentContainer = document.createElement("div");
+            contentContainer.style.width = "100%";
+            contentContainer.style.maxWidth = "842px";
+            contentContainer.style.backgroundColor = "white";
+            contentContainer.style.padding = "20px";
+            contentContainer.style.borderRadius = "5px";
+            contentContainer.style.boxShadow = "0 0 10px rgba(0,0,0,0.5)";
+            contentContainer.innerHTML = previewContent + `
+                <div style="text-align: center; margin-top: 20px;" class="no-print">
+                    <button id="downloadPdfBtn" style="padding: 10px 20px; margin-right: 10px; background: #ff6600; color: white; border: none; border-radius: 5px; cursor: pointer;">Download PDF</button>
+                    <button id="closePreviewBtn" style="padding: 10px 20px; background: #ccc; color: black; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+                </div>
+            `;
+            previewContainer.appendChild(contentContainer);
+            document.body.appendChild(previewContainer);
+            document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+                generatePDF(previewContent);
+            });
+            document.getElementById('closePreviewBtn').addEventListener('click', function() {
+                document.body.removeChild(previewContainer);
+            });
+        }
+        function generatePDF(previewContent) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title></title>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            background: white;
+                            font-family: "Times New Roman", serif;
+                        }
+                        .question-paper-page {
+                            width: 100%;
+                            margin: 0;
+                            padding: 15mm;
+                            page-break-after: always;
+                        }
+                        .question-column {
+                            width: 50%;
+                            padding: 0 8mm;
+                            vertical-align: top;
+                            box-sizing: border-box;
+                        }
+                        .column-left {
+                            border-right: 1px dashed #999;
+                        }
+                        .question-item {
+                            margin-bottom: 6px;
+                            page-break-inside: avoid;
+                        }
+                        .section-header {
+                            page-break-after: avoid;
+                            page-break-before: auto;
+                            text-align: center;
+                            font-weight: bold;
+                            margin: 6px 0 4px 0;
+                        }
+                        .section-header h3 {
+                            font-size: 14px;
+                            margin: 10px 0 4px 0;
+                        }
+                        .section-header p {
+                            text-align: center;
+                            font-size: 13px;
+                            margin: 0 0 6px 0;
+                        }
+                        .question {
+                            margin-bottom: 6px;
+                            text-align: justify;
+                        }
+                        .question p {
+                            margin: 4px 0;
+                            font-size: 12px;
+                            text-align: justify;
+                        }
+                        .accounting-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 4px 0;
+                            font-size: 11px;
+                            page-break-inside: avoid;
+                        }
+                        .accounting-table td {
+                            border: 1px solid #000;
+                            padding: 2px 4px;
+                            vertical-align: top;
+                        }
+                        .mcq-options {
+                            margin-left: 20px;
+                        }
+                        .mcq-option {
+                            display: inline-block;
+                            width: 45%;
+                            margin-right: 5%;
+                            font-size: 11px;
+                            margin: 2px 0;
+                        }
+                        .time-info {
+                            display: none;
+                        }
+                        @media print {
+                            @page {
+                                size: A4 landscape;
+                                margin: 15mm;
+                            }
+                            @page :first {
+                                margin-top: 0mm;
+                                margin-bottom: 0mm;
+                                margin-left: 15mm;
+                                margin-right: 15mm;
+                            }
+                            @page {
+                                @top-left { content: none; }
+                                @top-center { content: none; }
+                                @top-right { content: none; }
+                                @bottom-left { content: none; }
+                                @bottom-center { content: none; }
+                                @bottom-right { content: none; }
+                            }
+                            body {
+                                margin: 0;
+                                padding: 0;
+                            }
+                            .question-paper-page {
+                                page-break-after: always;
+                            }
+                            .time-info {
+                                display: none !important;
+                            }
+                            @page :left {
+                                margin-top: 0;
+                                margin-bottom: 0;
+                            }
+                            @page :right {
+                                margin-top: 0;
+                                margin-bottom: 0;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${previewContent}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.onload = function() {
+                printWindow.focus();
+                printWindow.print();
+                printWindow.close();
+            };
+            setTimeout(() => {
+                printWindow.focus();
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+        function generatePreviewContent(year, examType, qpCode, subjectName, batch, branch, semester, maxMarks, examDuration, questions, questionCountA, questionCountB, questionCountC, marksPerQuestionA, marksPerQuestionB, marksPerQuestionC, sectionInstructionsA, sectionInstructionsB, sectionInstructionsC) {
+            const sections = {
+                A: {
+                    questions: questions.filter(q => q.marks <= 2),
+                    count: questionCountA,
+                    marksPerQuestion: marksPerQuestionA,
+                    instructions: sectionInstructionsA
+                },
+                B: {
+                    questions: questions.filter(q => q.marks > 2 && q.marks <= 7),
+                    count: questionCountB,
+                    marksPerQuestion: marksPerQuestionB,
+                    instructions: sectionInstructionsB
+                },
+                C: {
+                    questions: questions.filter(q => q.marks > 7),
+                    count: questionCountC,
+                    marksPerQuestion: marksPerQuestionC,
+                    instructions: sectionInstructionsC
+                }
+            };
+            const sectionOrder = ['A', 'B', 'C'];
+            const linesPerPage = 50;
+            let questionNumber = 1;
+            const headerLines = 7;
+            let allItems = [];
+            for (const sectionKey of sectionOrder) {
+                const sectionData = sections[sectionKey];
+                if (sectionData.questions.length === 0) continue;
+                const totalMarks = sectionData.count * sectionData.marksPerQuestion;
+                const sectionHeader = {
+                    type: 'sectionHeader',
+                    content: `
+                        <div class="section-header">
+                            <h3>SECTION - ${sectionKey} (${sectionData.count} × ${sectionData.marksPerQuestion} = ${totalMarks} Marks)</h3>
+                            <p>
+                                <strong>${sectionData.instructions}</strong><br>
+                                ALL QUESTIONS CARRY EQUAL MARKS
+                            </p>
+                        </div>
+                    `,
+                    lines: 4,
+                    sectionKey: sectionKey
+                };
+                allItems.push(sectionHeader);
+                for (const q of sectionData.questions) {
+                    let questionHtml;
+                    if (q.question_type === "MCQ") {
+                        const choices = q.choices ? JSON.parse(q.choices) : {};
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. ${formatTableOrText(q.question_text)}
+                            </p>
+                            <div style="margin-left: 20px;" class="mcq-options">
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(a) ${choices.A || ""}</p>
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(b) ${choices.B || ""}</p>
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(c) ${choices.C || ""}</p>
+                                <p style="display: inline-block; width: 45%; margin: 2px 0; font-size: 11px;" class="mcq-option">(d) ${choices.D || ""}</p>
+                            </div>
+                        `;
+                    } else if (q.question_type === "TRUE-FALSE") {
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. ${formatTableOrText(q.question_text)} <br>
+                                <span style="margin-left: 20px;">Answer: True / False</span>
+                            </p>
+                        `;
+                    } else if (q.question_type === "EITHER-OR") {
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. (a) ${formatTableOrText(q.question_text_a)}
+                            </p>
+                            <p style="text-align: center; margin: 4px 0; font-size: 12px; font-style: italic;">OR</p>
+                            <p style="text-align: justify; margin: 4px 0 12px 0; font-size: 12px;">
+                                (b) ${formatTableOrText(q.question_text_b)}
+                            </p>
+                        `;
+                    } else {
+                        questionHtml = `
+                            <p style="text-align: justify; margin: 4px 0; font-size: 12px;">
+                                ${questionNumber}. ${formatTableOrText(q.question_text)}
+                            </p>
+                        `;
+                    }
+                    const questionLines = estimateLines(questionHtml);
+                    allItems.push({
+                        type: 'question',
+                        content: `<div class="question-item">${questionHtml}</div>`,
+                        lines: questionLines,
+                        sectionKey: sectionKey
+                    });
+                    questionNumber++;
+                }
+            }
+            let pages = [];
+            let currentPage = { column1: [], column2: [] };
+            let column1Lines = 0;
+            let column2Lines = 0;
+            let isFirstPage = true;
+            for (const item of allItems) {
+                let effectiveLinesPerPage = linesPerPage;
+                if (isFirstPage && currentPage.column1.length === 0 && currentPage.column2.length === 0) {
+                    effectiveLinesPerPage -= headerLines;
+                }
+                let targetColumn;
+                if (column1Lines <= column2Lines && column1Lines + item.lines <= effectiveLinesPerPage) {
+                    targetColumn = 'column1';
+                } else if (column2Lines + item.lines <= effectiveLinesPerPage) {
+                    targetColumn = 'column2';
+                } else {
+                    if (currentPage.column1.length > 0 || currentPage.column2.length > 0) {
+                        pages.push(currentPage);
+                    }
+                    currentPage = { column1: [], column2: [] };
+                    column1Lines = 0;
+                    column2Lines = 0;
+                    isFirstPage = false;
+                    effectiveLinesPerPage = linesPerPage;
+                    targetColumn = 'column1';
+                    if (item.lines > effectiveLinesPerPage) {
+                        currentPage.column1.push(item);
+                        column1Lines += item.lines;
+                        continue;
+                    }
+                }
+                currentPage[targetColumn].push(item);
+                if (targetColumn === 'column1') {
+                    column1Lines += item.lines;
+                } else {
+                    column2Lines += item.lines;
+                }
+            }
+            if (currentPage.column1.length > 0 || currentPage.column2.length > 0) {
+                pages.push(currentPage);
+            }
+            let fullHtml = '';
+            pages.forEach((page, pageIndex) => {
+                let column1Content = page.column1.map(item => item.content).join('');
+                let column2Content = page.column2.map(item => item.content).join('');
+                const headerHtml = pageIndex === 0 ? `
+                    <div style="text-align: center; margin-bottom: 8px; page-break-after: avoid;">
+                        <p style="font-weight: bold; margin: 0; padding: 0; font-size: 12px;">(Blooms Taxonomy Knowledge level up to K4 followed)</p>
+                        <p style="margin: 0; padding: 0; font-size: 12px;">
+                            <strong>Reg.No: _____________</strong>  
+                            <span style="margin-left: 50px;"><strong>Q.P. CODE: ${qpCode}</strong></span>
+                        </p>
+                        <h2 style="margin: 4px 0; padding: 0; font-size: 18px;">HINDUSTHAN COLLEGE OF ARTS AND SCIENCE (AUTONOMOUS)</h2>
+                        <p style="margin: 0; padding: 0; font-size: 12px;">(${semester})</p>
+                        <p style="margin: 0; padding: 0; font-size: 12px;"><strong>BRANCH: ${branch}</strong></p>
+                        <h3 style="margin: 6px 0; padding: 0; font-size: 16px;"><strong>${subjectName}</strong></h3>
+                        <p class="time-info" style="margin: 0; padding: 0; font-size: 12px;">
+                            <strong>Time:</strong> ${examDuration} 
+                            <span style="margin-left: 50px;"><strong>Maximum: ${maxMarks} Marks</strong></span>
+                        </p>
+                        <hr style="margin: 6px 0; border: 0.5px solid #000;">
+                    </div>
+                ` : '';
+                fullHtml += `
+                    <div class="question-paper-page">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td class="question-column column-left">
+                                    <div style="page-break-inside: avoid;">
+                                        ${pageIndex === 0 ? headerHtml : ''}
+                                        ${column1Content}
+                                    </div>
+                                </td>
+                                <td class="question-column">
+                                    <div style="page-break-inside: avoid;">
+                                        ${column2Content}
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
+            });
+            return fullHtml;
+        }
+        function estimateLines(html) {
+            let lines = 1;
+            if (html.includes('<table')) lines += 2;
+            const paragraphs = (html.match(/<p/g) || []).length;
+            lines += paragraphs - 1;
+            if (html.includes('mcq-options')) lines += 1;
+            if (html.includes('EITHER-OR')) lines += 2;
+            return Math.max(1, lines);
+        }
+        function formatTableOrText(text) {
+            if (!text) return "No content";
+            if (text.includes('|')) {
+                return formatTableQuestion(text);
+            }
+            return text;
+        }
+        function formatTableQuestion(tableText) {
+            if (!tableText) return "No table content";
+            let rows = tableText.split('\n').filter(row => row.trim() !== '');
+            let tableHtml = '<table class="accounting-table">';
+            rows.forEach(row => {
+                let cells = row.split('|').map(cell => cell.trim());
+                tableHtml += '<tr>';
+                cells.forEach(cell => {
+                    tableHtml += `<td>${cell}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            tableHtml += '</table>';
+            return tableHtml;
+        }
+        function closePreview() {
+            const previewContainer = document.querySelector('div[style*="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8);"]');
+            if (previewContainer) {
+                document.body.removeChild(previewContainer);
+            }
+        }
+        let modal = document.getElementById("bloomsTaxonomyModal");
+        let btn = document.getElementById("bloomsTaxonomyBtn");
+        let span = document.getElementsByClassName("close")[0];
+        btn.onclick = function() {
+            modal.style.display = "block";
+        };
+        span.onclick = function() {
+            modal.style.display = "none";
+        };
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+        function generateGroupId() {
+            return `group_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        }
+        let groupId = generateGroupId();
+        function loadQuestions() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const batch = urlParams.get("batch");
+            const year = urlParams.get("year");
+            const examType = urlParams.get("examType");
+            if (!batch || !year || !examType) {
+                console.error("Missing parameters for fetching questions");
+                return;
+            }
+            fetch(`http://localhost:5000/get-questions?batch=${batch}&year=${year}&examType=${examType}`)
+                .then(response => response.json())
+                .then(data => {
+                    let questionContainer = document.getElementById("question-list");
+                    questionContainer.innerHTML = "";
+                    data.forEach(q => {
+                        let div = document.createElement("div");
+                        div.className = "question-item";
+                        div.innerHTML = `<p><strong>Q:</strong> ${q.question_text} (${q.marks} Marks)</p>`;
+                        questionContainer.appendChild(div);
+                    });
+                })
+                .catch(error => console.error("Error fetching questions:", error));
+        }
+        document.addEventListener("DOMContentLoaded", loadQuestions);
+        window.onload = generateQuestionFields;
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'93c62f8bcdc069f2',t:'MTc0NjY3ODI0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>

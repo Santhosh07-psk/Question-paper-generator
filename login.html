@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF--">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5f5;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            width: 320px;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .input-field {
+            display: block;
+            width: calc(100% - 20px);
+            padding: 12px;
+            margin: 10px auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: #ff6600;
+            box-shadow: 0 0 5px rgba(255, 102, 0, 0.5);
+        }
+        .btn {
+            background-color: #ff6600;
+            color: white;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s ease;
+        }
+        .btn:hover {
+            background-color: #cc5200;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Login</h2>
+        <input type="email" id="email" class="input-field" placeholder="Enter Email" required>
+        <input type="password" id="password" class="input-field" placeholder="Enter Password" required>
+        <button class="btn" onclick="login()">Login</button>
+    </div>
+
+    <script>
+   function login() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Login Response:", data);
+
+        if (data.success) {
+            // ✅ Fix: Store the user properly
+            localStorage.setItem("user", email); // Store just the email as a simple string
+
+            // Redirect to the intended page
+            let params = new URLSearchParams(window.location.search);
+            let redirectPage = params.get("redirect") || "index.html";
+
+            console.log("Redirecting to:", redirectPage);
+            window.location.href = redirectPage;
+        } else {
+            alert("Invalid login credentials!");
+        }
+    })
+    .catch(error => console.error("Error:", error));
+}
+
+
+    </script>
+
+</body>
+</html>

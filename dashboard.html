@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Paper Dashboard</title>
+    <style>
+        :root {
+            --primary-orange: #ff6600;
+            --orange-hover: #cc5200;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333333;
+            --white: #ffffff;
+            --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            --border-radius: 6px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+            color: var(--dark-gray);
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--primary-orange);
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-gray);
+        }
+        
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--medium-gray);
+            border-radius: var(--border-radius);
+            font-size: 14px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .department-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .department-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .department-header {
+            background: var(--primary-orange);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        .subject-list {
+            padding: 15px;
+        }
+        
+        .subject-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .subject-item:last-child {
+            border-bottom: none;
+        }
+        
+        .subject-name {
+            font-weight: 500;
+        }
+        
+        .subject-code {
+            color: var(--dark-gray);
+            font-size: 0.9em;
+        }
+        
+        .view-btn {
+            background: var(--primary-orange);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background 0.2s ease;
+        }
+        
+        .view-btn:hover {
+            background: var(--orange-hover);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+            background: var(--primary-orange);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            transition: background 0.2s ease;
+        }
+        
+        .btn:hover {
+            background: var(--orange-hover);
+        }
+        
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 40px;
+            color: #777;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Question Paper Dashboard</h1>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label for="departmentFilter">Department</label>
+                <select id="departmentFilter" onchange="filterQuestions()">
+                    <option value="">All Departments</option>
+                    <!-- Departments will be populated by JavaScript -->
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="subjectFilter">Subject Name</label>
+                <select id="subjectFilter" onchange="filterQuestions()">
+                    <option value="">All Subjects</option>
+                    <!-- Subjects will be populated by JavaScript -->
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="codeFilter">Subject Code</label>
+                <input type="text" id="codeFilter" placeholder="Enter subject code" oninput="filterQuestions()">
+            </div>
+        </div>
+        
+        <div class="dashboard-grid" id="dashboardContent">
+            <!-- Content will be populated by JavaScript -->
+        </div>
+        
+        <a href="index.html" class="btn">⬅ Back to Home</a>
+    </div>
+
+    <script>
+        // Global variable to store all questions
+        let allQuestions = [];
+        let departments = new Set();
+        let subjects = new Set();
+        
+        // Fetch all questions from the server
+        function fetchAllQuestions() {
+            fetch('http://localhost:5000/get-questions')
+                .then(response => response.json())
+                .then(data => {
+                    allQuestions = data;
+                    processQuestionData(data);
+                    renderDashboard(data);
+                })
+                .catch(error => {
+                    console.error('Error fetching questions:', error);
+                    document.getElementById('dashboardContent').innerHTML = 
+                        '<div class="no-results">Error loading question papers. Please try again.</div>';
+                });
+        }
+        
+        // Process question data to extract departments and subjects
+        function processQuestionData(questions) {
+            questions.forEach(q => {
+                if (q.branch) departments.add(q.branch);
+                if (q.subject_name) subjects.add(q.subject_name);
+            });
+            
+            // Populate department filter
+            const deptFilter = document.getElementById('departmentFilter');
+            departments.forEach(dept => {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                deptFilter.appendChild(option);
+            });
+            
+            // Populate subject filter
+            const subjectFilter = document.getElementById('subjectFilter');
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject;
+                option.textContent = subject;
+                subjectFilter.appendChild(option);
+            });
+        }
+        
+        // Render the dashboard with filtered data
+        function renderDashboard(questions) {
+            const dashboardContent = document.getElementById('dashboardContent');
+            
+            // Group questions by department, then by subject
+            const groupedData = {};
+            
+            questions.forEach(q => {
+                if (!groupedData[q.branch]) {
+                    groupedData[q.branch] = {};
+                }
+                
+                if (!groupedData[q.branch][q.subject_name]) {
+                    groupedData[q.branch][q.subject_name] = {
+                        qp_code: q.qp_code,
+                        papers: []
+                    };
+                }
+                
+                // Check if this group_id already exists to avoid duplicates
+                const exists = groupedData[q.branch][q.subject_name].papers.some(
+                    paper => paper.group_id === q.group_id
+                );
+                
+                if (!exists) {
+                    groupedData[q.branch][q.subject_name].papers.push({
+                        group_id: q.group_id,
+                        year: q.year,
+                        exam_type: q.exam_type,
+                        batch: q.batch,
+                        max_marks: q.max_marks,
+                        exam_duration: q.exam_duration
+                    });
+                }
+            });
+            
+            // Clear existing content
+            dashboardContent.innerHTML = '';
+            
+            // If no results after filtering
+            if (Object.keys(groupedData).length === 0) {
+                dashboardContent.innerHTML = '<div class="no-results">No question papers found matching your criteria.</div>';
+                return;
+            }
+            
+            // Create cards for each department
+            for (const [department, subjects] of Object.entries(groupedData)) {
+                const departmentCard = document.createElement('div');
+                departmentCard.className = 'department-card';
+                
+                let subjectItems = '';
+                
+                for (const [subject, data] of Object.entries(subjects)) {
+                    subjectItems += `
+                        <div class="subject-item">
+                            <div>
+                                <div class="subject-name">${subject}</div>
+                                <div class="subject-code">Code: ${data.qp_code}</div>
+                            </div>
+                            <button class="view-btn" onclick="viewSubjectPapers('${department}', '${subject}', '${data.qp_code}')">
+                                View (${data.papers.length})
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                departmentCard.innerHTML = `
+                    <div class="department-header">${department}</div>
+                    <div class="subject-list">${subjectItems}</div>
+                `;
+                
+                dashboardContent.appendChild(departmentCard);
+            }
+        }
+        
+        // Filter questions based on selected filters
+        function filterQuestions() {
+            const departmentFilter = document.getElementById('departmentFilter').value;
+            const subjectFilter = document.getElementById('subjectFilter').value;
+            const codeFilter = document.getElementById('codeFilter').value.toLowerCase();
+            
+            let filteredQuestions = allQuestions;
+            
+            if (departmentFilter) {
+                filteredQuestions = filteredQuestions.filter(q => q.branch === departmentFilter);
+            }
+            
+            if (subjectFilter) {
+                filteredQuestions = filteredQuestions.filter(q => q.subject_name === subjectFilter);
+            }
+            
+            if (codeFilter) {
+                filteredQuestions = filteredQuestions.filter(q => 
+                    q.qp_code.toLowerCase().includes(codeFilter)
+                );
+            }
+            
+            renderDashboard(filteredQuestions);
+        }
+        
+        // View all papers for a specific subject
+        function viewSubjectPapers(department, subject, code) {
+            // Filter questions for this specific subject
+            const filtered = allQuestions.filter(q => 
+                q.branch === department && 
+                q.subject_name === subject && 
+                q.qp_code === code
+            );
+            
+            // Group by group_id to get distinct papers
+            const papers = {};
+            filtered.forEach(q => {
+                if (!papers[q.group_id]) {
+                    papers[q.group_id] = {
+                        year: q.year,
+                        exam_type: q.exam_type,
+                        batch: q.batch,
+                        max_marks: q.max_marks,
+                        exam_duration: q.exam_duration,
+                        questions: []
+                    };
+                }
+                papers[q.group_id].questions.push(q);
+            });
+            
+            // Create a modal to display the papers
+            const modal = document.createElement('div');
+            modal.style.position = 'fixed';
+            modal.style.top = '0';
+            modal.style.left = '0';
+            modal.style.width = '100%';
+            modal.style.height = '100%';
+            modal.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            modal.style.zIndex = '1000';
+            modal.style.overflow = 'auto';
+            modal.style.padding = '20px';
+            modal.style.boxSizing = 'border-box';
+            
+            // Modal content
+            let modalContent = `
+                <div style="background: white; max-width: 800px; margin: 20px auto; padding: 20px; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="margin: 0;">${subject} (${code})</h2>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" 
+                                style="background: #ff6600; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+                            Close
+                        </button>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <strong>Department:</strong> ${department}
+                    </div>
+                    <h3 style="border-bottom: 1px solid #eee; padding-bottom: 10px;">Question Papers</h3>
+            `;
+            
+            // Add each paper
+            for (const [groupId, paper] of Object.entries(papers)) {
+                modalContent += `
+                    <div style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <div>
+                                <strong>Batch:</strong> ${paper.batch} | 
+                                <strong>Year:</strong> ${paper.year} | 
+                                <strong>Exam:</strong> ${paper.exam_type}
+                            </div>
+                            <div>
+                                <strong>Duration:</strong> ${paper.exam_duration} | 
+                                <strong>Marks:</strong> ${paper.max_marks}
+                            </div>
+                        </div>
+                        <button onclick="viewPaperDetails('${groupId}')" 
+                                style="background: #ff6600; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                            View Paper Details
+                        </button>
+                        <button onclick="downloadPaper('${groupId}')" 
+                                style="background: #333; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-left: 10px;">
+                            Download PDF
+                        </button>
+                    </div>
+                `;
+            }
+            
+            modalContent += `</div>`;
+            modal.innerHTML = modalContent;
+            document.body.appendChild(modal);
+        }
+        
+        // View details of a specific paper
+        function viewPaperDetails(groupId) {
+            // Fetch questions for this group
+            fetch(`http://localhost:5000/get-questions-by-group?group_id=${groupId}`)
+                .then(response => response.json())
+                .then(questions => {
+                    if (questions.length === 0) {
+                        alert('No questions found for this paper.');
+                        return;
+                    }
+                    
+                    // Create a preview modal similar to what you have in question-bank.html
+                    const firstQuestion = questions[0];
+                    const previewContent = generatePreviewContent(
+                        firstQuestion.year,
+                        firstQuestion.exam_type,
+                        firstQuestion.qp_code,
+                        firstQuestion.subject_name,
+                        firstQuestion.batch,
+                        firstQuestion.branch,
+                        firstQuestion.semester,
+                        firstQuestion.max_marks,
+                        firstQuestion.exam_duration,
+                        questions,
+                        firstQuestion.question_count_a,
+                        firstQuestion.question_count_b,
+                        firstQuestion.question_count_c,
+                        firstQuestion.section_instructions_a,
+                        firstQuestion.section_instructions_b,
+                        firstQuestion.section_instructions_c
+                    );
+                    
+                    // Create and show the preview modal
+                    const previewContainer = document.createElement('div');
+                    previewContainer.style.position = 'fixed';
+                    previewContainer.style.top = '0';
+                    previewContainer.style.left = '0';
+                    previewContainer.style.width = '100%';
+                    previewContainer.style.height = '100%';
+                    previewContainer.style.backgroundColor = 'rgba(0,0,0,0.8)';
+                    previewContainer.style.zIndex = '1000';
+                    previewContainer.style.overflow = 'auto';
+                    previewContainer.style.display = 'flex';
+                    previewContainer.style.justifyContent = 'center';
+                    previewContainer.style.alignItems = 'flex-start';
+                    previewContainer.style.padding = '20px';
+                    
+                    const contentContainer = document.createElement('div');
+                    contentContainer.style.width = '90%';
+                    contentContainer.style.maxWidth = '1200px';
+                    contentContainer.style.backgroundColor = 'white';
+                    contentContainer.style.padding = '20px';
+                    contentContainer.style.borderRadius = '5px';
+                    contentContainer.style.boxShadow = '0 0 10px rgba(0,0,0,0.5)';
+                    
+                    contentContainer.innerHTML = previewContent + `
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button onclick="generatePDFFromPreview(this.parentElement.parentElement)" 
+                                    style="padding: 10px 20px; margin-right: 10px; background: #ff6600; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                Download PDF
+                            </button>
+                            <button onclick="this.parentElement.parentElement.parentElement.remove()" 
+                                    style="padding: 10px 20px; background: #ccc; color: black; border: none; border-radius: 5px; cursor: pointer;">
+                                Close
+                            </button>
+                        </div>
+                    `;
+                    
+                    previewContainer.appendChild(contentContainer);
+                    document.body.appendChild(previewContainer);
+                })
+                .catch(error => {
+                    console.error('Error fetching paper details:', error);
+                    alert('Failed to load paper details.');
+                });
+        }
+        
+        // Download paper as PDF
+        function downloadPaper(groupId) {
+            // Fetch questions for this group
+            fetch(`http://localhost:5000/get-questions-by-group?group_id=${groupId}`)
+                .then(response => response.json())
+                .then(questions => {
+                    if (questions.length === 0) {
+                        alert('No questions found for this paper.');
+                        return;
+                    }
+                    
+                    const firstQuestion = questions[0];
+                    const previewContent = generatePreviewContent(
+                        firstQuestion.year,
+                        firstQuestion.exam_type,
+                        firstQuestion.qp_code,
+                        firstQuestion.subject_name,
+                        firstQuestion.batch,
+                        firstQuestion.branch,
+                        firstQuestion.semester,
+                        firstQuestion.max_marks,
+                        firstQuestion.exam_duration,
+                        questions,
+                        firstQuestion.question_count_a,
+                        firstQuestion.question_count_b,
+                        firstQuestion.question_count_c,
+                        firstQuestion.section_instructions_a,
+                        firstQuestion.section_instructions_b,
+                        firstQuestion.section_instructions_c
+                    );
+                    
+                    generatePDF(previewContent);
+                })
+                .catch(error => {
+                    console.error('Error downloading paper:', error);
+                    alert('Failed to download paper.');
+                });
+        }
+        
+        // Reuse the generatePreviewContent and generatePDF functions from question-bank.html
+        function generatePreviewContent(year, examType, qpCode, subjectName, batch, branch, semester, maxMarks, examDuration, questions, questionCountA, questionCountB, questionCountC, sectionInstructionsA, sectionInstructionsB, sectionInstructionsC) {
+            // Same implementation as in question-bank.html
+            // ... (copy the entire function from question-bank.html)
+        }
+        
+        function generatePDF(content) {
+            // Same implementation as in question-bank.html
+            // ... (copy the entire function from question-bank.html)
+        }
+        
+        // Initialize the dashboard when the page loads
+        document.addEventListener('DOMContentLoaded', fetchAllQuestions);
+    </script>
+</body>
+</html>
